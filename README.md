@@ -24,6 +24,7 @@ There is **no way** to increase the rate which a fetch-event occurs and this plu
 
 ### Android
 - The Android plugin provides a [Headless](#config-boolean-enableheadless-false) implementation allowing you to continue handling events even after app terminate.
+- ⚠️ Android's WebView freezes your page a minute after your app leaves the screen. Your fetch callback still runs, but its timers and network responses wait until the user opens your app again: call `BackgroundFetch.finish(taskId)` in your timeout callback synchronously. See [Android: the frozen page](#android-the-frozen-page).
 
 -------------------------------------------------------------
 
@@ -34,6 +35,7 @@ There is **no way** to increase the rate which a fetch-event occurs and this plu
 - ### [Using the plugin](#using-the-plugin-1)
 - ### [Installing the Plugin](#installing-the-plugin-1)
 - ### [Setup Guides](#setup)
+- ### [Android: the frozen page](#android-the-frozen-page)
 - ### [Example](#example-1)
 - ### [Debugging](#debugging-1)
 
@@ -171,6 +173,38 @@ Apple now requires apps provide a [Privacy Manifest for "sensitive" APIs](https:
   </platform>
 ```
 :warning: It has been announced that *Google Play Store* has plans to impose greater scrutiny over usage of this permission (which is why the plugin does not automatically add it).
+
+<!-- (WO-017) Measured on WebView 153: the page froze 60 s after it was hidden; the plugin's evaluateJavascript callbacks ran in it, its timers and fetch() responses waited for the resume. -->
+## Android: the frozen page
+
+Android's WebView freezes your page **one minute** after your app leaves the screen (**five minutes** before WebView 143). The page stays frozen until the user opens your app again. A periodic fetch comes at most every 15 minutes, so most fetch events find the page frozen.
+
+In a frozen page, your fetch and timeout callbacks still run, and so does the code they run synchronously. What they wait for does not come until the user opens your app again:
+
+- timers (`setTimeout`, `setInterval`);
+- network responses (`fetch()`, `XMLHttpRequest`);
+- the promises that wait on either.
+
+So a callback that awaits a network request or a timer before it calls `finish(taskId)` does not finish while your app is in the background. Its task stays open: JobScheduler holds a wake lock for it, and counts a task left open 10 minutes or more against your app as a timed-out job.
+
+The timeout still comes, 60 seconds after the event. Call `finish(taskId)` in your timeout callback synchronously, before any `await`:
+
+```javascript
+BackgroundFetch.configure({minimumFetchInterval: 15}, async (taskId) => {
+  // In a frozen page, this await resolves only once the user opens the app.
+  await fetch('https://example.com/data');
+  BackgroundFetch.finish(taskId);
+}, (taskId) => {
+  // Finish at once: anything after an await waits for the user to open the app.
+  BackgroundFetch.finish(taskId);
+});
+```
+
+To see it for yourself, press **HOME**, wait more than a minute, then simulate a fetch event:
+
+```bash
+adb shell cmd jobscheduler run -f <your.application.id> 999
+```
 
 ## Example ##
 
