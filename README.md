@@ -61,7 +61,7 @@ Add this to your `config.xml`. cordova-ios defaults to 11.0 on 7.x and 13.0 on 8
 <preference name="deployment-target" value="15.0" />
 ```
 - **cordova-ios 8+** builds this plugin as a Swift Package and gets `TSBackgroundFetch` from Swift Package Manager.
-- **cordova-ios 7 and older** use CocoaPods.
+- **cordova-ios 7 and older** use CocoaPods, which stays on `TSBackgroundFetch` 4.2.1, the last version on CocoaPods trunk (read-only since December 2, 2026). Move to cordova-ios 8 for later versions.
 
 Get `TSBackgroundFetch` from one package manager only. On cordova-ios 8, don't combine this plugin with a plugin that still gets `TSBackgroundFetch` from CocoaPods (e.g. `cordova-background-geolocation-lt`) until that plugin also supports Swift Package Manager.
 
@@ -90,7 +90,7 @@ cordova plugin add cordova-plugin-background-fetch
 npm install cordova-plugin-background-fetch
 npx cap sync
 ```
-:information_source: See [Capacitor Setup](./docs/INSTALL_CAPACITOR.md)
+:information_source: See [Capacitor Setup](./docs/INSTALL_CAPACITOR.md). An app that uses CocoaPods (it has an `ios/App/Podfile`) adds two lines to that Podfile: see its CocoaPods step.
 
 
 ## Setup
