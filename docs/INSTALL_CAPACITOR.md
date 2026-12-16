@@ -11,6 +11,17 @@ npx cap sync
 
 ## iOS Setup
 
+### CocoaPods
+
+Skip this step if your iOS project uses Swift Package Manager, the default for new apps since Capacitor 8. If it uses CocoaPods (it has an `ios/App/Podfile`), add Transistor Software's specs repo and CocoaPods trunk at the top of `ios/App/Podfile`, then run `npx cap sync ios`:
+
+```ruby
+source 'https://github.com/transistorsoft/Specs.git'
+source 'https://cdn.cocoapods.org/'
+```
+
+CocoaPods trunk has accepted no new versions since December 2, 2026, so TSBackgroundFetch versions after 4.2.1 are published to Transistor Software's own specs repo. Without the first line, CocoaPods stays on TSBackgroundFetch 4.2.1, with no error or warning. Keep the second line too: once a Podfile names a source, CocoaPods stops adding trunk by itself. Transistor Software's background-geolocation setup adds the same two lines: a Podfile that has them already needs nothing more. In an existing app, run `pod update TSBackgroundFetch` once, in `ios/App`, to take the latest version: `pod install` keeps the one in `Podfile.lock`.
+
 ### Configure Background Capabilities
 
 With `YourApp.xcworkspace` open in XCode, add the following **Background Modes Capability**:
