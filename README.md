@@ -197,6 +197,8 @@ BackgroundFetch.configure({minimumFetchInterval: 15}, async (taskId) => {
 }, (taskId) => {
   // Finish at once: anything after an await waits for the user to open the app.
   BackgroundFetch.finish(taskId);
+}).catch((status) => {
+  console.warn('[BackgroundFetch] configure() rejected, status:', status);
 });
 ```
 
@@ -229,7 +231,15 @@ onDeviceReady: async function() {
       BackgroundFetch.finish(taskId);
   };
 
-  var status = await BackgroundFetch.configure({minimumFetchInterval: 15}, onEvent, onTimeout);
+  // configure() rejects with the status when it is not STATUS_AVAILABLE: on iOS when
+  // Background App Refresh is off or restricted, and on Android 9+ when the user has
+  // restricted the app's background activity (from tsbackgroundfetch 4.1.2).  Android
+  // still schedules the periodic fetch.  Catch the rejection so the code after
+  // configure() still runs.
+  var status = await BackgroundFetch.configure({minimumFetchInterval: 15}, onEvent, onTimeout).catch(function(status) {
+      console.warn('[BackgroundFetch] configure() rejected, status:', status);
+      return status;
+  });
   console.log('[BackgroundFetch] configure status: ', status);
 }
 ```
@@ -269,7 +279,10 @@ export class HomePage {
     };
 
     // Configure the plugin.
-    let status = await BackgroundFetch.configure({minimumFetchInterval: 15}, onEvent, onTimeout);
+    let status = await BackgroundFetch.configure({minimumFetchInterval: 15}, onEvent, onTimeout).catch((status) => {
+        console.warn('[BackgroundFetch] configure() rejected, status:', status);
+        return status;
+    });
     console.log('[BackgroundFetch] configure, status: ', status);
   }
 }
@@ -307,6 +320,9 @@ let status = await BackgroundFetch.configure({
   // You must stop what you're doing and immediately .finish(taskId)
   console.log('[BackgroundFetch] TIMEOUT taskId: ', taskId);
   BackgroundFetch.finish(taskId);
+}).catch((status) => {
+  console.warn('[BackgroundFetch] configure() rejected, status:', status);
+  return status;
 });
 
 // Step 2:  Schedule a custom "oneshot" task "com.transistorsoft.customtask" to execute 5000ms from now.
@@ -364,6 +380,9 @@ let status = await BackgroundFetch.configure({
   // You must stop what you're doing and immediately .finish(taskId)
   console.log('[BackgroundFetch] TIMEOUT taskId: ', taskId);
   BackgroundFetch.finish(taskId);
+}).catch((status) => {
+  console.warn('[BackgroundFetch] configure() rejected, status:', status);
+  return status;
 });
 .
 .
@@ -526,6 +545,9 @@ let status = await BackgroundFetch.configure({
   // You must stop what you're doing and immediately .finish(taskId)
   print("[BackgroundFetch] TIMEOUT taskId:", taskId);
   BackgroundFetch.finish(taskId);
+}).catch((status) => {
+  console.warn('[BackgroundFetch] configure() rejected, status:', status);
+  return status;
 });
 ```
 
