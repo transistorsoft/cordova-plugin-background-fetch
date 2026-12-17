@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## [7.4.1] &mdash; 2026-12-17
 * [Changed] [Android] `status()` answers `STATUS_DENIED` (1), and `configure()` rejects with it, when the user has restricted the app's background activity (Android 9+). It answered `STATUS_AVAILABLE` (2) always, so `configure()` never rejected on Android. This comes with tsbackgroundfetch 4.1.2, which the plugin's `4.1.+` default picks up. The fetch is still scheduled, and your `configure()` callback still receives its events: from about a minute after the app leaves the foreground, Android holds them, and delivers them once the user lifts the restriction. Code that `await`s `configure()` without a `catch` now throws on Android for those users, as it already does on iOS. (WO-015)
 * [iOS] TSBackgroundFetch releases after 4.2.1 are not on CocoaPods trunk, which has taken no new versions since 2026-12-02. cordova-ios 8 gets them through Swift Package Manager. On cordova-ios 7 and older, CocoaPods stays on TSBackgroundFetch 4.2.1: move to cordova-ios 8 for later versions. A Capacitor app that hosts this plugin with CocoaPods (it has an `ios/App/Podfile`) adds Transistor Software's specs repo at the top of `ios/App/Podfile`
   ```ruby
