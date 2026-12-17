@@ -63,9 +63,9 @@ Add this to your `config.xml`. cordova-ios defaults to 11.0 on 7.x and 13.0 on 8
 - **cordova-ios 8+** builds this plugin as a Swift Package and gets `TSBackgroundFetch` from Swift Package Manager.
 - **cordova-ios 7 and older** use CocoaPods, which stays on `TSBackgroundFetch` 4.2.1, the last version on CocoaPods trunk (read-only since December 2, 2026). Move to cordova-ios 8 for later versions.
 
-Get `TSBackgroundFetch` from one package manager only. On cordova-ios 8, don't combine this plugin with a plugin that still gets `TSBackgroundFetch` from CocoaPods (e.g. `cordova-background-geolocation-lt`) until that plugin also supports Swift Package Manager.
+Get `TSBackgroundFetch` from one package manager only: Swift Package Manager or CocoaPods, never both in one app. An app that gets it from both carries two copies, which can crash it at launch.
 
-If your app also uses `cordova-background-geolocation-lt`, stay on 7.3.1 for now, pinned exactly. With cordova-ios 7 and older, CocoaPods cannot resolve both until a TSLocationManager that accepts TSBackgroundFetch 4.2 is out and `cordova-background-geolocation-lt` accepts it: TSLocationManager 4.8.3, the latest, requires TSBackgroundFetch 4.1.x. With cordova-ios 8, wait until `cordova-background-geolocation-lt` supports Swift Package Manager, as above.
+`cordova-background-geolocation-lt` gets `TSBackgroundFetch` too: use its 5.6.0 or later. From 5.6.0 it builds as a Swift Package on cordova-ios 8, like this plugin, so the app gets one `TSBackgroundFetch`. Its earlier versions require `TSBackgroundFetch` 4.1 or earlier, which this plugin no longer accepts.
 
 #### :warning: *Cocoapods* >= `1.10.0` is required:
 ```console

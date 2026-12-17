@@ -8,6 +8,7 @@
   source 'https://cdn.cocoapods.org/'
   ```
   then runs `npx cap sync ios`, and `pod update TSBackgroundFetch` in `ios/App` once. Keep both lines: once a Podfile names a source, CocoaPods stops adding trunk by itself. This corrects 7.4.0, which said CocoaPods apps stay on TSBackgroundFetch 4.2.x: that holds only on cordova-ios 7 and older. (WO-001)
+* [iOS] `cordova-background-geolocation-lt` 5.6.0 and later work with this plugin's 7.4.0 and later. They require TSLocationManager 4.9 or later, which accepts TSBackgroundFetch 4.2.1 and any later 4.x, and, like this plugin, build as a Swift package on cordova-ios 8, so the app gets one TSBackgroundFetch. An app that uses both can leave 7.3.1: upgrade both plugins. This corrects 7.4.0, which said to stay on 7.3.1 and, on cordova-ios 8, not to combine the two. Get TSBackgroundFetch from one package manager only. (WO-001)
 
 ## [7.4.0] &mdash; 2026-11-17
 * [Android] An app that restarts itself (`finish()` then `startActivity()`, or a relaunch within a second of a finish) no longer leaves the plugin in headless mode with the new page on screen. The old Activity's destroy arrives after the new one resumes, and it put the plugin in headless mode, so the page's next fetch was stopped (`stopOnTerminate: true`) or sent to the headless task (`false`). A page load in the same Activity (`navigator.app.loadUrl()`, the `errorUrl` page, a native `loadUrl()`) no longer puts the plugin in headless mode either. The plugin now loads at startup on Android, as it does on iOS. (WO-010)
