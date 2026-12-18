@@ -24,8 +24,6 @@ CocoaPods trunk has accepted no new versions since December 2, 2026, so TSBackgr
 
 `https://specs.transistorsoft.com/` is a CocoaPods CDN, like trunk's: `pod` downloads only the index files and podspecs it needs instead of cloning a git repo. `pod install` may warn *Found multiple specifications for `TSBackgroundFetch (4.2.1)`*: trunk and the CDN hold identical copies of 4.2.1, so the warning is harmless.
 
-**Already using `source 'https://github.com/transistorsoft/Specs.git'`?** It serves the same podspecs and keeps working. To move to the CDN, replace that line with the one above and run `pod update TSBackgroundFetch` once, in `ios/App`: until then, `pod install` keeps your `Podfile.lock` on the git URL.
-
 ### Configure Background Capabilities
 
 With `YourApp.xcworkspace` open in XCode, add the following **Background Modes Capability**:
